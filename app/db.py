@@ -5,8 +5,10 @@ from psycopg.types.json import Jsonb
 from app.config import settings
 
 
-def connect() -> psycopg.Connection:
-    return psycopg.connect(settings.database_url, autocommit=True, row_factory=dict_row)
+def connect(*, connect_timeout: int | None = None) -> psycopg.Connection:
+    return psycopg.connect(
+        settings.database_url, autocommit=True, row_factory=dict_row, connect_timeout=connect_timeout
+    )
 
 
 def start_event(gmail_message_id: str) -> dict | None:
@@ -96,4 +98,12 @@ def get_section(section: str) -> list[dict]:
         return conn.execute(
             "select title, content from knowledge_base where section = %s order by id",
             (section,),
+        ).fetchall()
+
+
+def get_knowledge_base() -> list[dict]:
+    with connect(connect_timeout=8) as conn:
+        conn.execute("set statement_timeout = '8s'")
+        return conn.execute(
+            "select section, title, content from knowledge_base order by section, id"
         ).fetchall()

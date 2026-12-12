@@ -30,12 +30,16 @@ class Issue(BaseModel):
 
 
 class AgentReply(BaseModel):
-    action: Literal["reply", "escalate"]
+    action: Literal["reply", "escalate"] = Field(
+        description="Escalate for a separate escalation rule. The application resolves routine product issues."
+    )
     reply: str = Field(description="The email to the customer, plain text")
     reasoning: str = Field(description="Which knowledge base entries you used, and why")
-    enough_information: bool = Field(description="True when the knowledge base answers the question")
+    enough_information: bool = Field(
+        description="True when policy supports an answer or a safe next step, including asking for details"
+    )
     promises_an_action: bool = Field(
-        description="True when the reply promises a refund, shipment, replacement, date, or call"
+        description="True when the reply commits to an action for this customer, beyond explaining general policy"
     )
     issue: Issue | None = Field(
         default=None, description="Fill in when the customer reports a problem with a product"
